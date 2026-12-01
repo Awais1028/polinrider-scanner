@@ -17,6 +17,7 @@ SCANNER = HERE.parent / "scan.py"
 spec = importlib.util.spec_from_file_location("scan", SCANNER)
 scan = importlib.util.module_from_spec(spec)
 assert spec.loader
+sys.modules["scan"] = scan  # dataclasses look the module up while it loads
 spec.loader.exec_module(scan)
 
 CLEAN_POSTCSS = b"export default {\n  plugins: { tailwindcss: {}, autoprefixer: {} },\n};\n"
@@ -31,6 +32,9 @@ EVIL_TASKS = b"""{
     "runOptions": { "runOn": "folderOpen" }
   }]
 }"""
+# Built at runtime so this file doesn't itself contain the literal marker
+# (other malware scanners, such as pre-push hooks, would flag it).
+LOADER_MARKER = b"global['" + b"!']="
 SAFE_TASKS = b"""{ "version": "2.0.0", "tasks": [{ "label": "dev", "command": "pnpm dev" }] }"""
 
 
@@ -74,7 +78,7 @@ class InspectBlobTests(unittest.TestCase):
         self.assertTrue(any("known malicious blob" in r for r in reasons))
 
     def test_text_payload_with_font_extension_is_blocked(self) -> None:
-        payload = b"global['!']='1-2';" + b"var _0x1a2b3c=" + b"_0x4d5e6f+" * 80 + b"0;"
+        payload = LOADER_MARKER + b"'1-2';" + b"var _0x1a2b3c=" + b"_0x4d5e6f+" * 80 + b"0;"
         reasons = self.reasons("Level 1/Week 01/A & B/public/fonts/fa-solid-900.woff2", payload)
         self.assertTrue(any("disguised as a binary font" in r for r in reasons), reasons)
         self.assertTrue(any("IOC string" in r for r in reasons), reasons)
@@ -88,7 +92,7 @@ class InspectBlobTests(unittest.TestCase):
         self.assertTrue(any("non-JavaScript file" in r for r in reasons), reasons)
 
     def test_markdown_mentioning_indicators_is_not_flagged(self) -> None:
-        self.assertEqual(self.reasons("docs/incident.md", b"We saw global['!']='9-3925-8' in the payload."), [])
+        self.assertEqual(self.reasons("docs/incident.md", b"We saw " + LOADER_MARKER + b"'9-3925-8' in the payload."), [])
 
     def test_scanner_files_are_excluded_from_content_rules(self) -> None:
         self.assertEqual(self.reasons("tools/repo-malware-scan/tests/test_scan.py", FAKE_OBFUSCATED), [])
