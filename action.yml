@@ -1,4 +1,4 @@
-name: PolinRider Scanner
+name: PolinRider Shield
 description: Block commits carrying the PolinRider loader kit (hidden VS Code auto-run tasks, payloads disguised as fonts, code padded into config files, env-var eval backdoors).
 inputs:
   base:
