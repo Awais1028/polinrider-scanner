@@ -93,14 +93,7 @@ Scanning blocks *new* infections. It doesn't undo code that already ran.
 
 ## In the wild
 
-The scanner was used to build cleanup pull requests for infected public repositories:
-
-- [devweekends/DW-Fellowship-DSA-Roadmap#53](https://github.com/devweekends/DW-Fellowship-DSA-Roadmap/pull/53)
-- [avinyaweb/vitest-ctrf-json-reporter#9](https://github.com/avinyaweb/vitest-ctrf-json-reporter/pull/9)
-- [DirectEd-Development/directed-smart-contract#4](https://github.com/DirectEd-Development/directed-smart-contract/pull/4)
-- [CollActionteam/collaction_cms#76](https://github.com/CollActionteam/collaction_cms/pull/76)
-- [GDSC-COMSATS-Sahiwal/tegathon#36](https://github.com/GDSC-COMSATS-Sahiwal/tegathon/pull/36)
-- [akashusr/rnext-batch-2-solutions#1](https://github.com/akashusr/rnext-batch-2-solutions/pull/1), [rnext-b3-assignments#1](https://github.com/akashusr/rnext-b3-assignments/pull/1), [rnext-batch-4-solutions#1](https://github.com/akashusr/rnext-batch-4-solutions/pull/1)
+The scanner has been used to clean up infected public repositories, and their maintainers were alerted privately or through cleanup pull requests. It caught every infected file in those repositories, including the env-var eval backdoor.
 
 Campaign tracking and indicator lists: [OpenSourceMalware/PolinRider](https://github.com/OpenSourceMalware/PolinRider).
 
