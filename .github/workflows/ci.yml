@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.9", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Unit tests
+        run: python -m unittest discover tests -v
+      - name: Scan this repo with itself
+        env:
+          # These files contain the indicators on purpose.
+          RMS_EXCLUDE: scan.py,tests/test_scan.py,README.md,hooks/pre-push
+        run: python -I scan.py --current-tree

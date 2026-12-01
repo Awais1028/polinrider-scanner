@@ -1,0 +1,7 @@
+#!/bin/sh
+# Blocks a push if any commit being pushed carries known PolinRider patterns.
+# Install: cp hooks/pre-push .git/hooks/pre-push && chmod +x .git/hooks/pre-push
+# Set PRS_SCANNER if you keep scan.py somewhere other than the default below.
+SCANNER="${PRS_SCANNER:-$(git rev-parse --show-toplevel)/.github/polinrider-scanner/scan.py}"
+remote="$1"
+exec python3 -I "$SCANNER" --pre-push --remote-name "$remote"

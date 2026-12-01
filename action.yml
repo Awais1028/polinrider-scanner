@@ -1,0 +1,31 @@
+name: PolinRider Scanner
+description: Block commits carrying the PolinRider loader kit (hidden VS Code auto-run tasks, payloads disguised as fonts, code padded into config files, env-var eval backdoors).
+inputs:
+  base:
+    description: Base commit. Commits reachable from it are not scanned. Leave empty to scan from the GitHub event.
+    required: false
+    default: ''
+  head:
+    description: Head commit to scan up to.
+    required: false
+    default: HEAD
+runs:
+  using: composite
+  steps:
+    - name: Scan introduced commits
+      shell: bash
+      env:
+        RMS_BASE: ${{ inputs.base }}
+        RMS_HEAD: ${{ inputs.head }}
+      run: |
+        if [ -n "$RMS_BASE" ]; then
+          python3 -I "$GITHUB_ACTION_PATH/scan.py" --base "$RMS_BASE" --head "$RMS_HEAD"
+        else
+          python3 -I "$GITHUB_ACTION_PATH/scan.py" --github-event "$GITHUB_EVENT_PATH"
+        fi
+    - name: Scan checked-out files
+      shell: bash
+      run: python3 -I "$GITHUB_ACTION_PATH/scan.py" --current-tree
+branding:
+  icon: shield
+  color: red
