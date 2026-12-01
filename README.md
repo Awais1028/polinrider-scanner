@@ -24,7 +24,7 @@ So this scanner checks **every commit a push or PR introduces**, not just the ti
 | **Padded config files** | `postcss` / `tailwind` / `vite` / `next` / `eslint` / `webpack` / … configs with code hidden after 120+ spaces (off-screen in editors and diffs), or lines over 500 bytes |
 | **Env-var eval backdoor** | Source code that decodes an environment variable (`atob(process.env.…)`, `Buffer.from(process.env.…, 'base64')`) and runs code with `eval` / `new Function`; base64-encoded `files.catbox.moe` URLs planted in `.env` files |
 | **Obfuscation** | Very long lines dense with `parseInt(0x…)` calls or `_0x…` identifiers |
-| **Known files and markers** | Git blob IDs of payloads from real infections (caught even if renamed), plus campaign markers such as `global['!']=`, `_$_1e42`, and the wallet addresses and RPC hosts the loader uses |
+| **Known files and markers** | Git blob IDs of payloads from real infections (caught even if renamed), plus the loader's marker strings and the wallet addresses and RPC hosts it uses (full list in `IOC_STRINGS` in `scan.py`) |
 
 The heuristics don't depend on known file IDs, so new builds of the payload are still caught. Validated against real infected repositories, with no false positives on large clean codebases or on thousands of `node_modules` files.
 
@@ -70,7 +70,7 @@ The hook looks for the scanner at `.github/polinrider-scanner/scan.py`; set `PRS
 
 ### Command line
 
-Requires Python 3.9+ and git.
+Requires Python 3.10+ and git.
 
 ```bash
 python3 scan.py --base origin/main --head HEAD   # commits a branch introduces
